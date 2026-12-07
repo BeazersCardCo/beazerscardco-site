@@ -83,7 +83,14 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 .status{display:flex;justify-content:space-between;gap:10px;padding:12px max(4vw,14px) 0;color:var(--mute);font-size:14px}
 </style>
 <style>
-.deal{margin:0 max(4vw,14px) 14px;padding:14px 16px;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(135deg,rgba(212,167,60,.14),rgba(212,167,60,.03))}
+.deal{margin:0 max(4vw,14px) 14px;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(135deg,rgba(212,167,60,.14),rgba(212,167,60,.03))}
+.deal summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;cursor:pointer;list-style:none;white-space:nowrap}
+.deal summary::-webkit-details-marker{display:none}
+.deal summary span{color:var(--ink);font-weight:600;font-size:14px}
+.deal summary::after{content:"";flex:none;margin-left:auto;width:9px;height:9px;border:solid var(--gold2);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+.deal[open] summary::after{transform:translateY(3px) rotate(225deg)}
+.deal summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:14px}
+.dealin{padding:0 16px 14px}
 .deal b{font-family:Cinzel,serif;color:var(--gold2);font-size:18px}
 .tiers{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
 .tiers span{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 12px;font-weight:700;white-space:nowrap}
@@ -91,15 +98,17 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 .deal p{margin:4px 0 0;color:var(--mute);font-size:14px}
 .deal .tl{margin-top:10px;color:var(--silver);font-weight:700;font-size:13px}
 </style>
-<section class="deal" aria-label="Bundle deals">
-  <b>Bundle &amp; save</b>
+<details class="deal">
+  <summary><b>Bundle &amp; save</b><span>up to 20% off</span></summary>
+  <div class="dealin">
   <p class="tl">Order direct (best deal)</p>
   <div class="tiers"><span>Buy 2 · <em>10% off</em></span><span>Buy 3 · <em>15% off</em></span><span>Buy 4+ · <em>20% off</em></span><span><em>Free shipping</em> over $100*</span></div>
   <p class="tl">On eBay</p>
   <div class="tiers"><span>Buy 2 · <em>5% off</em></span><span>Buy 3 · <em>10% off</em></span><span>Buy 4+ · <em>15% off</em></span></div>
   <p>Direct orders: add items to the cart and message me. The cart applies your discount automatically. On eBay, the discount applies at checkout (max $100 off per order).</p>
   <p>*Free shipping is for direct orders only, when your total is $100 or more <b>after</b> the bundle discount. It isn't available on purchases made through eBay or CollX checkout.</p>
-</section>
+  </div>
+</details>
 <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 <div class="bar">
   <div class="row">
