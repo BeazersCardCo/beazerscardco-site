@@ -186,6 +186,11 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 .acts{display:grid;gap:8px;margin-top:14px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:#24242a;cursor:pointer;font-size:16px;padding:0 14px;text-align:center}
 .btn.g{border:0}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#a87a22);color:#1a1405}
+.ci .buy{grid-column:1/-1;min-height:44px}
+.box{border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin:12px 0}
+.box .ci:last-of-type{border-bottom:0}
+.box .grp{font-size:17px;color:var(--gold2);margin:10px 0 2px}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .ci{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .ci img{width:64px;height:84px;object-fit:contain;background:#0c0c0e;border-radius:8px}
@@ -280,16 +285,19 @@ function drawCart(){
   const items=cart.map(id=>ALL.find(i=>i.id===id)).filter(Boolean);
   if(!items.length){$('#cartBody').innerHTML='<p class="empty">Your cart is empty. Tap <b>Add</b> on anything you like.</p>';return}
   const eb=items.filter(i=>i.src==='ebay'),dir=items.filter(i=>i.src!=='ebay');
-  const row=i=>`<div class="ci"><img src="${esc(i.img[0]||'')}" alt=""><div><p class="nm">${esc(i.name)}</p><p class="sb">${esc(i.sub)}</p>${i.ebay?`<a href="${esc(i.ebay)}" target="_blank" rel="noopener" style="color:var(--gold2);font-size:13px">Open on eBay</a>`:''}</div><div style="text-align:right"><div class="pr">${money(i.price)}</div><button class="rm" data-add="${esc(i.id)}">Remove</button></div></div>`;
+  const row=i=>`<div class="ci"><img src="${esc(i.img[0]||'')}" alt=""><div><p class="nm">${esc(i.name)}</p><p class="sb">${esc(i.sub)}</p></div><div style="text-align:right"><div class="pr">${money(i.price)}</div><button class="rm" data-add="${esc(i.id)}">Remove</button></div>${i.ebay?`<a class="btn g gold buy" href="${esc(i.ebay)}" target="_blank" rel="noopener">Buy on eBay</a>`:i.collx?`<a class="btn buy" href="${esc(i.collx)}" target="_blank" rel="noopener">Buy on CollX</a>`:''}</div>`;
   const sum=a=>a.reduce((s,i)=>s+i.price,0);
   const dDir=disc(dir,true),dEb=disc(eb,false),dirNet=sum(dir)-dDir.amt;
   const line=(lab,a,d)=>a.length?`<div class="tot" style="font-size:15px;font-weight:600"><span>${lab} (${a.length})</span><span>${money(sum(a))}</span></div>${d.pct?`<div class="tot" style="font-size:15px;font-weight:600;color:var(--gold2);margin-top:0"><span>Bundle ${d.pct}% off</span><span>−${money(d.amt)}</span></div>`:''}`:'';
-  $('#cartBody').innerHTML=`${dir.length?`<p class="grp">Buy direct or on CollX (${dir.length})</p>${dir.map(row).join('')}`:''}${eb.length?`<p class="grp">Listed on eBay — check out on eBay (${eb.length})</p>${eb.map(row).join('')}`:''}
-   ${line('Direct items',dir,dDir)}${line('eBay items',eb,dEb)}
-   <div class="tot"><span>Estimated total</span><span>${money(sum(items)-dDir.amt-dEb.amt)}</span></div><p class="note">Plus shipping. I combine shipping on multiple items. ${eb.length?'eBay applies its bundle discount at checkout (max $100 off). ':''}${tierHint(dir.length)}${dir.length?(dirNet>=100?' <b style="color:var(--gold2)">Free shipping on your direct items!</b> (Direct orders only, not eBay or CollX checkout.)':` Add ${money(100-dirNet)} more in direct items (after bundle discount) for free shipping. Free shipping is for direct orders only, not eBay or CollX checkout.`):''}</p>
-   <div class="acts"><button class="btn g gold" id="sendOrder">Copy my order &amp; message me</button><a class="btn" href="${FB}" target="_blank" rel="noopener" id="fbLink">Open Facebook Messenger</a><a class="btn" href="mailto:sales@beazerscardco.com?subject=Order%20from%20Beazer%27s%20Card%20Co.%20site" id="mailLink">Email my order · sales@beazerscardco.com</a><button class="btn" id="clearCart">Empty cart</button></div>
-   <p class="note"><b>How it works:</b> tap "Copy my order", then paste it into Facebook Messenger or an email to sales@beazerscardco.com. I'll reply with a combined total. Direct items: PayPal (goods &amp; services), Venmo, or Cash App. eBay items: buy on eBay, where bundle discounts apply, and I'll combine shipping there.</p>
-   <p class="grp">Your order message</p><textarea id="orderText" readonly>${esc(orderText(items))}</textarea>`;
+  const total=(a,d)=>`<div class="tot"><span>Total before shipping</span><span>${money(sum(a)-d.amt)}</span></div>`;
+  $('#cartBody').innerHTML=`${eb.length?`<div class="box"><p class="grp">Buy on eBay (${eb.length})</p>
+   <p class="note">${eb.length>1?'Tap <b>Buy on eBay</b> on each item and add it to your eBay cart. Check out together there to get the bundle discount (max $100 off) and combined shipping.':'Tap <b>Buy on eBay</b> to pay securely through eBay checkout.'}</p>${eb.map(row).join('')}
+   ${dEb.pct?line('eBay items',eb,dEb):''}${total(eb,dEb)}</div>`:''}${dir.length?`<div class="box"><p class="grp">Buy direct from me (${dir.length})</p>
+   <p class="note">Send me your order and I'll reply with a total including shipping. Pay by PayPal (goods &amp; services), Venmo or Cash App. Or buy on CollX at the listed price.</p>${dir.map(row).join('')}
+   ${dDir.pct?line('Direct items',dir,dDir):''}${total(dir,dDir)}<p class="note">${tierHint(dir.length)}${dirNet>=100?' <b style="color:var(--gold2)">Free shipping on your direct items!</b> (Direct orders only, not eBay or CollX checkout.)':` Add ${money(100-dirNet)} more in direct items (after bundle discount) for free shipping. Free shipping is for direct orders only, not eBay or CollX checkout.`}</p>
+   <div class="acts"><button class="btn g gold" id="sendOrder">1. Copy my order</button><a class="btn" href="${FB}" target="_blank" rel="noopener" id="fbLink">2. Paste it in Facebook Messenger</a><a class="btn" href="mailto:sales@beazerscardco.com?subject=Order%20from%20Beazer%27s%20Card%20Co.%20site" id="mailLink">Or email it to me</a></div>
+   <p class="grp" style="font-size:13px;color:var(--silver);margin-top:16px">Your order message</p><textarea id="orderText" readonly>${esc(orderText(dir))}</textarea></div>`:''}
+   <div class="acts"><button class="btn" id="clearCart">Empty cart</button></div>`;
 }
 function disc(a,direct){const n=a.length,pct=direct?(n>=4?20:n===3?15:n===2?10:0):(n>=4?15:n===3?10:n===2?5:0);let amt=Math.round(a.reduce((s,i)=>s+i.price,0)*pct)/100;if(!direct&&amt>100)amt=100;return{pct,amt}}
 function tierHint(n){return n===1?'Add 1 more direct item to save 10%.':n===2?'Add 1 more direct item to save 15%.':n===3?'Add 1 more direct item to save 20%.':''}
