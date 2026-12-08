@@ -58,7 +58,7 @@ button,input,select{font:inherit;color:inherit}
 <section class="hero">
   <div>
     <h1>Singles, hits &amp; signed memorabilia</h1>
-    <p>Browse everything I have for sale. Add what you want to the cart and message me to combine shipping, or buy straight from my eBay and CollX listings.</p>
+    <p>Browse everything I have for sale. Add what you want to the cart and pay me direct with PayPal, or buy from my eBay and CollX listings.</p>
     <div class="facts"><span id="countFact">— items</span><span>Veteran-owned</span><span>Ships from Florida</span><span>100% positive on eBay</span><span>Bundle &amp; save up to 20%</span><span>Free shipping over $100 on direct orders</span></div>
   </div>
   <img src="logo.png" alt="Beazer's Card Co. logo">
@@ -105,8 +105,9 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
   <div class="tiers"><span>Buy 2 · <em>10% off</em></span><span>Buy 3 · <em>15% off</em></span><span>Buy 4+ · <em>20% off</em></span><span><em>Free shipping</em> over $100*</span></div>
   <p class="tl">On eBay</p>
   <div class="tiers"><span>Buy 2 · <em>5% off</em></span><span>Buy 3 · <em>10% off</em></span><span>Buy 4+ · <em>15% off</em></span></div>
-  <p>Direct orders: add items to the cart and message me. The cart applies your discount automatically. On eBay, the discount applies at checkout (max $100 off per order).</p>
-  <p>*Free shipping is for direct orders only, when your total is $100 or more <b>after</b> the bundle discount. It isn't available on purchases made through eBay or CollX checkout.</p>
+  <p>Direct orders: add items to the cart and pay with PayPal. The cart applies your discount automatically. On eBay, the discount applies at checkout (max $100 off per order).</p>
+  <p>*Free shipping is for direct orders only, when your total is $100 or more <b>after</b> the bundle discount. It isn't available on purchases made through eBay or CollX checkout. Under $100, US shipping is $5 for cards only or $8 with any other item.</p>
+  <p>Items over $200 and Misc items don't count toward direct bundle discounts or free shipping.</p>
   </div>
 </details>
 <nav class="tabs" id="tabs" aria-label="Sections"></nav>
@@ -158,7 +159,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 <footer class="foot">
   <b>Beazer's Card Co. — Built for the Chase.</b>
   <div class="row"><a href="https://www.ebay.com/usr/beazerscardco" target="_blank" rel="noopener">eBay store</a> · <a href="https://share.collx.app/BeazersCardCo" target="_blank" rel="noopener">CollX</a> · <a href="https://www.facebook.com/share/1K6WUukMj2/" target="_blank" rel="noopener">Facebook</a> · <a href="mailto:sales@beazerscardco.com">sales@beazerscardco.com</a></div>
-  <div>Free shipping on direct orders of $100+ after bundle discount (not available through eBay or CollX checkout) · Combined shipping available · Bundle discounts on direct orders and on my eBay store · Payment by PayPal (goods &amp; services), Venmo, or Cash App for direct orders · eBay-listed items check out on eBay.</div>
+  <div>Free US shipping on direct orders of $100+ after bundle discount (excludes items over $200 and Misc items; not available through eBay or CollX checkout) · Combined shipping available · Bundle discounts on direct orders and on my eBay store · Payment by PayPal (goods &amp; services), Venmo, or Cash App for direct orders.</div>
 </footer>
 
 <style>
@@ -188,6 +189,10 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 .btn.g{border:0}
 .btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#a87a22);color:#1a1405}
 .ci .buy{grid-column:1/-1;min-height:44px}
+.ci .alt{color:var(--gold2);font-size:13px;display:inline-block;padding:6px 0}
+.steps{margin:10px 0 0;padding-left:20px;font-size:14px;color:var(--silver)}
+.steps li{margin:4px 0}
+.sub{display:flex;justify-content:space-between;font-size:15px;font-weight:600;margin:8px 0 0}
 .box{border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin:12px 0}
 .box .ci:last-of-type{border-bottom:0}
 .box .grp{font-size:17px;color:var(--gold2);margin:10px 0 2px}
@@ -215,6 +220,7 @@ textarea{width:100%;min-height:120px;background:#0c0c0e;color:var(--ink);border:
 <script>
 {
 const FB='https://www.facebook.com/share/1K6WUukMj2/';
+const PAYPAL='https://www.paypal.me/TBeaz85';
 const SHARE_BASE='https://beazerscardco.com/';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -235,7 +241,7 @@ const SECTIONS=[
 const CHIPS=[['RC','Rookies',i=>i.tags.includes('RC')],['AUTO','Autos',i=>i.tags.includes('AUTO')],['NUM','Numbered',i=>i.tags.some(isNum)],['GRADED','Graded',i=>i.tags.some(isGraded)],['ONE','1/1s',i=>i.tags.includes('1/1')],['PAR','Parallels',i=>i.tags.includes('PARALLEL')],['EBAY','On eBay',i=>i.src==='ebay'],['COLLX','On CollX',i=>i.src==='collx']];
 const st={sec:'all',q:'',sort:'feat',chips:new Set(),sport:'',team:'',min:'',max:''};
 
-function tagHTML(i){return i.tags.filter(t=>t!=='PARALLEL').map(t=>`<span class="tag${t==='AUTO'||t==='RC'?'':' s'}">${esc(t)}</span>`).join('')+(i.tags.includes('PARALLEL')?'<span class="tag s">Parallel</span>':'')}
+function tagHTML(i){return (i.hold?'<span class="tag">Sale pending</span>':'')+i.tags.filter(t=>t!=='PARALLEL').map(t=>`<span class="tag${t==='AUTO'||t==='RC'?'':' s'}">${esc(t)}</span>`).join('')+(i.tags.includes('PARALLEL')?'<span class="tag s">Parallel</span>':'')}
 function hay(i){return (i.name+' '+i.sub+' '+i.team+' '+i.sport+' '+i.year+' '+(i.title||'')+' '+i.tags.join(' ')).toLowerCase()}
 
 function filtered(){
@@ -251,7 +257,7 @@ function render(){
   $('#grid').innerHTML=r.length?r.map(i=>`<article class="tile">
     <button class="ph" data-open="${esc(i.id)}" aria-label="View ${esc(i.name)}">${i.img[0]?`<img src="${esc(i.img[0])}" alt="${esc(i.name)}" loading="lazy">`:''}<span class="src">${i.src==='ebay'?'eBay':'CollX'}</span></button>
     <div class="bd"><p class="nm">${esc(i.name)}</p><p class="sb">${esc(i.sub)}</p><div class="tags">${tagHTML(i)}</div>
-    <div class="ft"><span class="pr">${money(i.price)}</span><button class="add${cart.includes(i.id)?' in':''}" data-add="${esc(i.id)}">${cart.includes(i.id)?'In cart ✓':'Add'}</button></div></div></article>`).join(''):'<p class="empty">Nothing matches those filters. Try Reset.</p>';
+    <div class="ft"><span class="pr">${money(i.price)}</span>${i.hold?`<button class="add" data-open="${esc(i.id)}">View</button>`:`<button class="add${cart.includes(i.id)?' in':''}" data-add="${esc(i.id)}">${cart.includes(i.id)?'In cart ✓':'Add'}</button>`}</div></div></article>`).join(''):'<p class="empty">Nothing matches those filters. Try Reset.</p>';
   document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.sec===st.sec));
   document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',st.chips.has(c.dataset.chip)));
 }
@@ -271,37 +277,49 @@ function openItem(id,keep){
   <div><h3>${esc(i.name)}</h3><p class="sb">${esc(i.sub)}</p><div class="tags" style="margin-top:8px">${tagHTML(i)}</div><div class="big">${money(i.price)}</div>
   <dl class="dl">${i.year?`<dt>Year</dt><dd>${esc(i.year)}</dd>`:''}${i.team?`<dt>Team</dt><dd>${esc(i.team)}</dd>`:''}<dt>Category</dt><dd>${esc(i.sport)}</dd>${i.cond?`<dt>Condition</dt><dd>${esc(i.cond)}</dd>`:''}<dt>Listed on</dt><dd>${i.src==='ebay'?'eBay':'CollX'}</dd></dl>
   <div class="acts">
-   ${i.ebay?`<a class="btn g gold" href="${esc(i.ebay)}" target="_blank" rel="noopener">Buy on eBay</a>`:''}
-   ${i.collx?`<a class="btn g gold" href="${esc(i.collx)}" target="_blank" rel="noopener">View on CollX</a>`:''}
-   <button class="btn" data-add="${esc(i.id)}">${inC?'Remove from cart':'Add to cart'}</button>
+   ${i.hold?'':`<button class="btn g gold" data-buy="${esc(i.id)}">${i.ship==='quote'?'Buy direct · get a shipping quote':'Buy direct with PayPal'}</button>`}
+   ${i.ebay?`<a class="btn${i.hold?' g gold':''}" href="${esc(i.ebay)}" target="_blank" rel="noopener">${i.hold?'View':'Buy'} on eBay</a>`:''}
+   ${i.collx?`<a class="btn" href="${esc(i.collx)}" target="_blank" rel="noopener">Buy on CollX</a>`:''}
+   ${i.hold?'':`<button class="btn" data-add="${esc(i.id)}">${inC?'Remove from cart':'Add to cart'}</button>`}
    <a class="btn" href="${FB}" target="_blank" rel="noopener" data-msg="${esc(i.id)}">Message me on Facebook</a>
    <a class="btn" href="mailto:sales@beazerscardco.com?subject=${encodeURIComponent('Interested: '+i.name)}" data-mail="${esc(i.id)}">Email me · sales@beazerscardco.com</a>
    <button class="btn" data-share="${esc(i.id)}">Copy link to this item</button>
   </div>
-  <p class="note">${i.src==='ebay'?'This item is listed on eBay, so it sells through eBay. Add others from eBay to your cart and I\'ll combine shipping there.':'Message me to buy direct or bundle, or buy it on CollX.'} Tapping "Message me" copies the item name so you can paste it.</p></div></div>`;
+  <p class="note">${i.hold?'This item has a sale pending on eBay.':i.ship==='quote'?'Message me for a shipping price to buy direct, or buy on eBay.':'Buy direct to get bundle discounts and combined shipping, or use '+(i.src==='ebay'?'eBay':'CollX')+' if you prefer.'} Tapping "Message me" copies the item name so you can paste it.</p></div></div>`;
   if(!keep){show($('#itemSheet'));history.replaceState(null,'','#item-'+id)}
 }
 function drawCart(){
   const items=cart.map(id=>ALL.find(i=>i.id===id)).filter(Boolean);
   if(!items.length){$('#cartBody').innerHTML='<p class="empty">Your cart is empty. Tap <b>Add</b> on anything you like.</p>';return}
-  const eb=items.filter(i=>i.src==='ebay'),dir=items.filter(i=>i.src!=='ebay');
-  const row=i=>`<div class="ci"><img src="${esc(i.img[0]||'')}" alt=""><div><p class="nm">${esc(i.name)}</p><p class="sb">${esc(i.sub)}</p></div><div style="text-align:right"><div class="pr">${money(i.price)}</div><button class="rm" data-add="${esc(i.id)}">Remove</button></div>${i.ebay?`<a class="btn g gold buy" href="${esc(i.ebay)}" target="_blank" rel="noopener">Buy on eBay</a>`:i.collx?`<a class="btn buy" href="${esc(i.collx)}" target="_blank" rel="noopener">Buy on CollX</a>`:''}</div>`;
-  const sum=a=>a.reduce((s,i)=>s+i.price,0);
-  const dDir=disc(dir,true),dEb=disc(eb,false),dirNet=sum(dir)-dDir.amt;
-  const line=(lab,a,d)=>a.length?`<div class="tot" style="font-size:15px;font-weight:600"><span>${lab} (${a.length})</span><span>${money(sum(a))}</span></div>${d.pct?`<div class="tot" style="font-size:15px;font-weight:600;color:var(--gold2);margin-top:0"><span>Bundle ${d.pct}% off</span><span>−${money(d.amt)}</span></div>`:''}`:'';
-  const total=(a,d)=>`<div class="tot"><span>Total before shipping</span><span>${money(sum(a)-d.amt)}</span></div>`;
-  $('#cartBody').innerHTML=`${eb.length?`<div class="box"><p class="grp">Buy on eBay (${eb.length})</p>
-   <p class="note">${eb.length>1?'Tap <b>Buy on eBay</b> on each item and add it to your eBay cart. Check out together there to get the bundle discount (max $100 off) and combined shipping.':'Tap <b>Buy on eBay</b> to pay securely through eBay checkout.'}</p>${eb.map(row).join('')}
-   ${dEb.pct?line('eBay items',eb,dEb):''}${total(eb,dEb)}</div>`:''}${dir.length?`<div class="box"><p class="grp">Buy direct from me (${dir.length})</p>
-   <p class="note">Send me your order and I'll reply with a total including shipping. Pay by PayPal (goods &amp; services), Venmo or Cash App. Or buy on CollX at the listed price.</p>${dir.map(row).join('')}
-   ${dDir.pct?line('Direct items',dir,dDir):''}${total(dir,dDir)}<p class="note">${tierHint(dir.length)}${dirNet>=100?' <b style="color:var(--gold2)">Free shipping on your direct items!</b> (Direct orders only, not eBay or CollX checkout.)':` Add ${money(100-dirNet)} more in direct items (after bundle discount) for free shipping. Free shipping is for direct orders only, not eBay or CollX checkout.`}</p>
-   <div class="acts"><button class="btn g gold" id="sendOrder">1. Copy my order</button><a class="btn" href="${FB}" target="_blank" rel="noopener" id="fbLink">2. Paste it in Facebook Messenger</a><a class="btn" href="mailto:sales@beazerscardco.com?subject=Order%20from%20Beazer%27s%20Card%20Co.%20site" id="mailLink">Or email it to me</a></div>
-   <p class="grp" style="font-size:13px;color:var(--silver);margin-top:16px">Your order message</p><textarea id="orderText" readonly>${esc(orderText(dir))}</textarea></div>`:''}
+  const held=items.filter(i=>i.hold),quote=items.filter(i=>!i.hold&&i.ship==='quote'),dir=items.filter(i=>!i.hold&&i.ship!=='quote'),o=order(dir);
+  const row=i=>`<div class="ci"><img src="${esc(i.img[0]||'')}" alt=""><div><p class="nm">${esc(i.name)}</p><p class="sb">${esc(i.sub)}</p>${i.ebay||i.collx?`<a class="alt" href="${esc(i.ebay||i.collx)}" target="_blank" rel="noopener">${i.hold?'View on eBay':'Or buy on '+(i.ebay?'eBay':'CollX')}</a>`:''}</div><div style="text-align:right"><div class="pr">${money(i.price)}</div><button class="rm" data-add="${esc(i.id)}">Remove</button></div></div>`;
+  const mail=a=>`mailto:sales@beazerscardco.com?subject=${encodeURIComponent("Order from Beazer's Card Co. site")}&body=${encodeURIComponent(orderText(a))}`;
+  const acts=(a,q)=>`<div class="acts"><a class="btn" href="${FB}" target="_blank" rel="noopener" data-ord="${q}">Message me on Facebook</a><a class="btn" href="${esc(mail(a))}">Email me</a></div>`;
+  $('#cartBody').innerHTML=`${dir.length?`<div class="box"><p class="grp">Buy direct from me (${dir.length})</p>${dir.map(row).join('')}
+   <div class="sub"><span>Items</span><span>${money(o.items)}</span></div>${o.off?`<div class="sub" style="color:var(--gold2)"><span>Bundle ${o.pct}% off</span><span>−${money(o.off)}</span></div>`:''}<div class="sub"><span>US shipping</span><span>${o.ship?money(o.ship):'FREE'}</span></div>
+   <div class="tot"><span>Total</span><span>${money(o.total)}</span></div>${o.hint?`<p class="note">${o.hint}</p>`:''}${o.excl?'<p class="note">Items over $200 and Misc items don\'t count toward discounts or free shipping.</p>':''}
+   <div class="acts"><a class="btn g gold" id="payPal" href="${PAYPAL}/${o.total.toFixed(2)}USD" target="_blank" rel="noopener" data-ord="pay">Pay ${money(o.total)} with PayPal</a></div>
+   <ol class="steps"><li>Tap the button. Your order is copied for you.</li><li>In PayPal, choose <b>paying for an item or service</b>.</li><li>Paste your order in the note and <b>add your shipping address</b>.</li></ol>
+   <p class="note">US shipping only. If something just sold elsewhere, I'll refund you for it in full.</p>
+   <p class="grp" style="font-size:14px;color:var(--silver);margin-top:16px">Questions, or paying by Venmo or Cash App?</p>${acts(dir,'dir')}
+   <p class="grp" style="font-size:13px;color:var(--silver);margin-top:16px">Your order message</p><textarea id="orderText" readonly>${esc(orderText(dir))}</textarea></div>`:''}${quote.length?`<div class="box"><p class="grp">Get a shipping price (${quote.length})</p><p class="note">Message me for shipping on ${quote.length>1?'these':'this'}, or buy on eBay.</p>${quote.map(row).join('')}${acts(quote,'quote')}</div>`:''}${held.length?`<div class="box"><p class="grp">Sale pending (${held.length})</p>${held.map(row).join('')}</div>`:''}
    <div class="acts"><button class="btn" id="clearCart">Empty cart</button></div>`;
+  $('#cartBody')._t={pay:orderText(dir),dir:orderText(dir),quote:orderText(quote)};
 }
-function disc(a,direct){const n=a.length,pct=direct?(n>=4?20:n===3?15:n===2?10:0):(n>=4?15:n===3?10:n===2?5:0);let amt=Math.round(a.reduce((s,i)=>s+i.price,0)*pct)/100;if(!direct&&amt>100)amt=100;return{pct,amt}}
-function tierHint(n){return n===1?'Add 1 more direct item to save 10%.':n===2?'Add 1 more direct item to save 15%.':n===3?'Add 1 more direct item to save 20%.':''}
-function orderText(items){const dir=items.filter(i=>i.src!=='ebay'),eb=items.filter(i=>i.src==='ebay'),d=disc(dir,true),s=a=>a.reduce((t,i)=>t+i.price,0);return `Hi! I'd like these from Beazer's Card Co.:\n`+items.map(i=>`- ${i.name} | ${i.sub} | ${money(i.price)}${i.src==='ebay'?' (eBay '+i.ebay.split('/').pop()+')':''}`).join('\n')+(dir.length?`\nDirect items: ${money(s(dir))}${d.pct?` − ${d.pct}% bundle (${money(d.amt)}) = ${money(s(dir)-d.amt)}`:''}${s(dir)-d.amt>=100?' — FREE SHIPPING':''}`:'')+(eb.length?`\neBay items: ${money(s(eb))} (bundle discount applied at eBay checkout)`:'')+`\n${dir.length&&!eb.length&&s(dir)-d.amt>=100?'Shipping: FREE':'+ shipping'}`}
+/* Direct order pricing. Amounts are in cents. Items over $200 and Misc get no bundle discount or free shipping.
+   Shipping: $5 cards only, $8 with anything else, free when discount-eligible items reach $100 after the discount. */
+function order(a){
+  const c=x=>x.reduce((s,i)=>s+Math.round(i.price*100),0),ok=a.filter(i=>i.price<=200&&i.kind!=='misc'),ex=a.filter(i=>!ok.includes(i));
+  const n=ok.length,pct=n>=4?20:n===3?15:n===2?10:0,off=Math.round(c(ok)*pct/100),net=c(ok)-off,free=net>=10000;
+  const paid=free?ex:a,ship=paid.length?(paid.some(i=>i.kind!=='card')?800:500):0,items=c(a);
+  const h=[];if(n>0&&n<4)h.push(`Add 1 more item to save ${[0,10,15,20][n]}%.`);if(n>0&&!free)h.push(`Spend ${money((10000-net)/100)} more (after discounts) for free shipping.`);
+  return{items:items/100,pct,off:off/100,ship:ship/100,total:(items-off+ship)/100,hint:h.join(' '),excl:ex.length>0};
+}
+function orderText(a){
+  if(!a.length)return '';
+  const q=a[0].ship==='quote',o=order(a);
+  return `Beazer's Card Co. order:\n`+a.map(i=>`- ${i.name} | ${i.sub} | ${money(i.price)} [${i.id}]`).join('\n')+(q?`\nHow much is shipping?\nMy ZIP code: `:`\nItems ${money(o.items)}${o.off?` - ${o.pct}% bundle (${money(o.off)})`:''} + shipping ${o.ship?money(o.ship):'FREE'} = TOTAL ${money(o.total)}\nShip to: `);
+}
 
 function fromHash(){
   const h=decodeURIComponent(location.hash.slice(1));
@@ -318,7 +336,7 @@ function viewHash(){if(st.team)return'team-'+slug(st.team);if(st.sport)return'sp
 $('#tabs').innerHTML=SECTIONS.map(s=>`<a href="#${s[0]}" data-sec="${s[0]}">${s[1]}</a>`).join('');
 $('#chips').innerHTML=CHIPS.map(c=>`<button class="chip" data-chip="${c[0]}" aria-pressed="false">${c[1]}</button>`).join('');
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-open],[data-add],[data-close],[data-share],[data-g],[data-msg],[data-mail],.chip,#sendOrder,#clearCart,#fbLink,#mailLink');
+  const t=e.target.closest('[data-open],[data-add],[data-close],[data-share],[data-g],[data-msg],[data-mail],[data-buy],[data-ord],.chip,#clearCart');
   if(!t)return;
   if(t.dataset.open)openItem(t.dataset.open);
   else if(t.dataset.add)toggleCart(t.dataset.add);
@@ -327,9 +345,8 @@ document.addEventListener('click',e=>{
   else if(t.dataset.g){const g=$('#gal');g.scrollBy({left:g.clientWidth*+t.dataset.g,behavior:'smooth'})}
   else if(t.dataset.msg){const i=ALL.find(x=>x.id===t.dataset.msg);copy(`Hi! Is this still available? ${i.name} | ${i.sub} | ${money(i.price)}`,'Item copied — paste it in Messenger')}
   else if(t.classList.contains('chip')){const c=t.dataset.chip;st.chips.has(c)?st.chips.delete(c):st.chips.add(c);render()}
-  else if(t.id==='sendOrder')copy($('#orderText').value,'Order copied — now open Messenger and paste');
-  else if(t.id==='fbLink')copy($('#orderText').value,'Order copied — paste it in Messenger');
-  else if(t.id==='mailLink')copy($('#orderText').value,'Order copied — paste it into your email to sales@beazerscardco.com');
+  else if(t.dataset.buy){const id=t.dataset.buy;if(!cart.includes(id)){cart.push(id);counts();render()}close();drawCart();show($('#cartSheet'))}
+  else if(t.dataset.ord)copy($('#cartBody')._t[t.dataset.ord],t.dataset.ord==='pay'?'Order copied. Paste it in the PayPal note':'Order copied. Paste it in Messenger');
   else if(t.dataset.mail){const i=ALL.find(x=>x.id===t.dataset.mail);copy(`Hi! Is this still available? ${i.name} | ${i.sub} | ${money(i.price)}`,'Item copied — email sales@beazerscardco.com')}
   else if(t.id==='clearCart'){cart=[];counts();render();drawCart()}
 });
