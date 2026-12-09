@@ -17,29 +17,30 @@
   }
   function css(text) { const s = document.createElement('style'); s.textContent = text; document.head.append(s); }
 
-  /* One neat string of bulbs draped in swags along the top edge of the header. */
-  function lights(top) {
-    top.querySelector('.wire')?.remove();
-    const W = top.clientWidth, n = Math.max(4, Math.round(W / 76)), sw = W / n, sag = 9, per = 4;
-    const COL = ['#ff4b3e', '#ffd24a', '#3ddc6f', '#4aa8ff', '#ff7ad1'];
-    let d = 'M0 2', bulbs = '', k = 0;
-    for (let i = 0; i < n; i++) {
-      const x0 = i * sw, x1 = x0 + sw; d += ` Q${(x0 + sw / 2).toFixed(1)} ${2 + sag * 2} ${x1.toFixed(1)} 2`;
-      for (let j = 1; j <= per; j++) {
-        const t = j / (per + 1), x = x0 + sw * t, y = 2 + sag * 2 * 2 * t * (1 - t), ang = Math.atan2(sag * 4 * (1 - 2 * t), sw) * 57.3, c = COL[k % COL.length];
-        bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)})"><circle cy="6" r="6" fill="${c}" opacity=".14"/><rect x="-1.3" y="-.5" width="2.6" height="2.6" rx=".5" fill="#2b5e3f"/><ellipse cy="5.6" rx="2.2" ry="3.4" fill="${c}" style="animation-delay:-${(k * .53 % 3.2).toFixed(2)}s"/></g>`; k++;
-      }
+  /* One gently waving string just above the shop name, bulbs alternating up and down like a greeting card. */
+  function lights(brand, b) {
+    brand.querySelector('.wire')?.remove();
+    const o = brand.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(b.firstChild);
+    const n = r.getBoundingClientRect(), x0 = n.left - o.left - 4, len = n.width + 8, y0 = n.top - o.top - 12;
+    const COL = ['#e8302a', '#f5c518', '#2fbf5b', '#2d8cf0', '#e8302a', '#f5c518', '#2fbf5b', '#2d8cf0'];
+    const at = u => [x0 + len * u, y0 + 2.6 * Math.sin(u * 6.2832 * 2.2)];
+    let d = '';
+    for (let i = 0; i <= 80; i++) { const [x, y] = at(i / 80); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
+    const N = Math.max(6, Math.round(len / 21)); let bulbs = '';
+    for (let i = 0; i < N; i++) {
+      const u = (i + .5) / N, [x, y] = at(u), up = i % 2 === 0, c = COL[i % COL.length], rot = (up ? 180 : 0) + (i % 3 - 1) * 14;
+      bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})"><rect x="-1.6" y="-.6" width="3.2" height="3" rx=".6" fill="#1f4a30"/><path class="glow" d="M0 2.3C-2.4 2.3-3 5.6-2.6 7.8-2.2 10.1-1 11.6 0 11.6S2.2 10.1 2.6 7.8C3 5.6 2.4 2.3 0 2.3Z" style="filter:drop-shadow(0 0 2.5px ${c});animation-delay:-${(i * .61 % 3.2).toFixed(2)}s" fill="${c}" style="animation-delay:-${(i * .61 % 3.2).toFixed(2)}s"/><path d="M-1.1 4.4C-1.6 5.6-1.6 7-1.3 8.2" stroke="#fff" stroke-opacity=".6" stroke-width=".8" fill="none" stroke-linecap="round"/></g>`;
     }
-    top.insertAdjacentHTML('afterbegin', `<svg class="wire" aria-hidden="true" viewBox="0 0 ${W} 24" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#2f6e47" stroke-width="1.4"/>${bulbs}</svg>`);
+    brand.insertAdjacentHTML('beforeend', `<svg class="wire" width="${o.width}" height="${o.height}" aria-hidden="true"><path d="${d}" fill="none" stroke="#1f4a30" stroke-width="1.5" stroke-linecap="round"/>${bulbs}</svg>`);
   }
 
   function christmas(calm) {
     css(`#snow{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
     .brand{position:relative}
-    .top{padding-top:20px!important}
-    .top .wire{position:absolute;left:0;top:0;width:100%;height:24px;overflow:visible;pointer-events:none;z-index:3}
-    .top .wire ellipse{animation:twinkle 1.6s ease-in-out infinite alternate}
-    @keyframes twinkle{0%,30%{opacity:.35}80%,100%{opacity:1}}
+    .top{padding-top:28px!important}
+    .brand .wire{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+    .brand .wire .glow{animation:twinkle 1.6s ease-in-out infinite alternate}
+    @keyframes twinkle{0%,30%{opacity:.4}80%,100%{opacity:1}}
     .brand .hat{position:absolute;left:-7px;top:-9px;width:32px;transform:rotate(-14deg);pointer-events:none}
     #santa{position:fixed;left:0;top:15vh;width:min(345px,88vw);aspect-ratio:500/112;z-index:31;pointer-events:none;visibility:hidden;will-change:transform}
     #santa.fly{visibility:visible}
@@ -67,8 +68,7 @@
 
     const brand = document.querySelector('.brand');
     if (brand) brand.insertAdjacentHTML('beforeend', `<svg class="hat" viewBox="0 0 60 46" aria-hidden="true"><path d="M9 34C11 16 24 5 38 7c7 1 13 7 16 17-6-5-11-5-13-2 3 4 5 8 6 12z" fill="#c8202b"/><path d="M41 22c-3-4-8-7-13-6" fill="none" stroke="#8f131c" stroke-width="2" stroke-linecap="round"/><rect x="4" y="31" width="47" height="11" rx="5.5" fill="#f7f4ec"/><circle cx="54" cy="27" r="6" fill="#f7f4ec"/></svg>`);
-    const top = document.querySelector('.top');
-    if (top) { lights(top); addEventListener('resize', () => lights(top)); }
+    if (brand) { const b = brand.querySelector('b'); lights(brand, b); if (document.fonts) document.fonts.ready.then(() => lights(brand, b)); addEventListener('resize', () => lights(brand, b)); }
     if (calm) return;
 
     const G = 'url(#sg)';
