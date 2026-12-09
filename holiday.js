@@ -34,6 +34,57 @@
     brand.insertAdjacentHTML('beforeend', `<svg class="wire" width="${o.width}" height="${o.height}" aria-hidden="true"><path d="${d}" fill="none" stroke="#1f4a30" stroke-width="1.5" stroke-linecap="round"/>${bulbs}</svg>`);
   }
 
+  /* Santa's voice, using the phone's built-in speech. Only ever runs after a tap. */
+  function hoHoHo() {
+    const s = window.speechSynthesis; if (!s) return;
+    s.cancel();
+    const u = new SpeechSynthesisUtterance('Ho, ho, ho! Merry Christmas!');
+    u.pitch = .1; u.rate = .78; u.volume = .9;
+    const v = s.getVoices().filter(v => /^en/i.test(v.lang)), deep = v.find(v => /male|guy|david|daniel|fred|alex|george/i.test(v.name) && !/female/i.test(v.name));
+    if (deep || v[0]) u.voice = deep || v[0];
+    s.speak(u);
+  }
+
+  /* Soft music-box Jingle Bells (1857, public domain), made on the phone with Web Audio. Off until the visitor taps the bell. */
+  function music() {
+    const B = 60 / 132, N = { G3: 196, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, C5: 523.25 };
+    const A = 'E4 1 E4 1 E4 2 E4 1 E4 1 E4 2 E4 1 G4 1 C4 1.5 D4 .5 E4 4 F4 1 F4 1 F4 1.5 F4 .5 F4 1 E4 1 E4 1 E4 .5 E4 .5 E4 1 D4 1 D4 1 E4 1 D4 2 G4 2';
+    const Z = 'E4 1 E4 1 E4 2 E4 1 E4 1 E4 2 E4 1 G4 1 C4 1.5 D4 .5 E4 4 F4 1 F4 1 F4 1.5 F4 .5 F4 1 E4 1 E4 1 E4 .5 E4 .5 G4 1 G4 1 F4 1 D4 1 C4 4 - 4';
+    const tune = (A + ' ' + Z).split(' ').reduce((a, x, i, s) => (i % 2 ? a : a.concat([[s[i], +s[i + 1]]])), []);
+    const LEN = tune.reduce((t, n) => t + n[1], 0);
+    const btn = document.createElement('button');
+    btn.id = 'sound'; btn.type = 'button'; btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', 'Play Christmas music'); btn.textContent = '🔔';
+    document.body.append(btn);
+    let ctx, out, on = false, next = 0, idx = 0, timer;
+    const bell = (f, t, d) => {
+      [[1, .5], [2, .12], [3.01, .05]].forEach(([m, g]) => {
+        const o = ctx.createOscillator(), v = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f * m;
+        v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .01); v.gain.exponentialRampToValueAtTime(.0005, t + Math.max(.9, d * 1.6) / m);
+        o.connect(v).connect(out); o.start(t); o.stop(t + 2);
+      });
+    };
+    function tick() {
+      while (next < ctx.currentTime + .35) {
+        const [n, b] = tune[idx], d = b * B;
+        if (N[n]) bell(N[n], next, d);
+        if (idx === 0 || tune.slice(0, idx).reduce((t, x) => t + x[1], 0) % 4 === 0) bell(N[['C4', 'C4', 'C4', 'C4', 'F4', 'C4', 'G3', 'G3'][Math.floor(tune.slice(0, idx).reduce((t, x) => t + x[1], 0) / 4) % 8]] / 2, next, B * 2);
+        next += d; idx = (idx + 1) % tune.length;
+      }
+    }
+    function set(v) {
+      on = v; btn.setAttribute('aria-pressed', on); btn.textContent = on ? '🎵' : '🔔'; btn.setAttribute('aria-label', on ? 'Stop Christmas music' : 'Play Christmas music');
+      if (on) {
+        if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.gain.value = .14; out.connect(ctx.destination); }
+        ctx.resume(); out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setValueAtTime(.14, ctx.currentTime);
+        next = ctx.currentTime + .1; idx = 0; clearInterval(timer); timer = setInterval(tick, 100); tick();
+      } else if (ctx) { clearInterval(timer); out.gain.setTargetAtTime(0, ctx.currentTime, .08); setTimeout(() => !on && ctx.suspend(), 400); }
+    }
+    btn.addEventListener('click', () => set(!on));
+    document.addEventListener('visibilitychange', () => { if (document.hidden && on) set(false); });
+    window.__music = { len: LEN, notes: tune.length };
+  }
+
   function christmas(calm) {
     css(`#snow{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
     .brand{position:relative}
@@ -64,11 +115,18 @@
     @keyframes tilt{from{transform:rotate(3deg)}to{transform:rotate(-5deg)}}
     @keyframes gallop{from{transform:translateY(-6%) rotate(3.5deg)}to{transform:translateY(6%) rotate(-3.5deg)}}
     @keyframes sway{from{transform:translateY(-1.5%) rotate(1deg)}to{transform:translateY(1.5%) rotate(-1deg)}}
-    @keyframes glow{from{opacity:.25}to{opacity:1}}`);
+    @keyframes glow{from{opacity:.25}to{opacity:1}}
+    #sound{position:fixed;left:14px;bottom:18px;z-index:35;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:rgba(18,18,20,.88);color:var(--gold2);font-size:21px;line-height:1;cursor:pointer;box-shadow:0 4px 14px #000a;display:grid;place-items:center}
+    #sound[aria-pressed=true]{background:var(--gold);box-shadow:0 0 16px #f2d27a88}
+    #santa #sled{pointer-events:auto;cursor:pointer}
+    .ho{position:fixed;z-index:36;pointer-events:none;font:700 18px Cinzel,serif;color:#1a1405;background:#f7f4ec;padding:6px 12px;border-radius:16px;box-shadow:0 3px 10px #000a;white-space:nowrap;animation:hoPop 1.8s ease-out forwards}
+    .ho::after{content:"";position:absolute;left:18px;bottom:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#f7f4ec}
+    @keyframes hoPop{0%{opacity:0;transform:translateY(8px) scale(.6)}12%{opacity:1;transform:translateY(0) scale(1.06)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}`);
 
     const brand = document.querySelector('.brand');
     if (brand) brand.insertAdjacentHTML('beforeend', `<svg class="hat" viewBox="0 0 60 46" aria-hidden="true"><path d="M9 34C11 16 24 5 38 7c7 1 13 7 16 17-6-5-11-5-13-2 3 4 5 8 6 12z" fill="#c8202b"/><path d="M41 22c-3-4-8-7-13-6" fill="none" stroke="#8f131c" stroke-width="2" stroke-linecap="round"/><rect x="4" y="31" width="47" height="11" rx="5.5" fill="#f7f4ec"/><circle cx="54" cy="27" r="6" fill="#f7f4ec"/></svg>`);
     if (brand) { const b = brand.querySelector('b'); lights(brand, b); if (document.fonts) document.fonts.ready.then(() => lights(brand, b)); addEventListener('resize', () => lights(brand, b)); }
+    music();
     if (calm) return;
 
     const G = 'url(#sg)';
@@ -99,6 +157,12 @@
       ${deer(176, 18, 0)}${deer(246, 15, .31)}${deer(316, 13, .62)}${deer(388, 10, .93, '<div class="ly nose" style="left:92%;top:35%;width:7.5%;aspect-ratio:1"></div>')}
     </div></div>`;
     document.body.append(santa);
+    santa.querySelector('#sled').addEventListener('click', e => {
+      e.stopPropagation(); hoHoHo();
+      const r = e.currentTarget.getBoundingClientRect(), b = document.createElement('div');
+      b.className = 'ho'; b.textContent = 'Ho Ho Ho!'; b.style.left = Math.max(6, Math.min(innerWidth - 130, r.left + r.width * .3)) + 'px'; b.style.top = Math.max(6, r.top - 40) + 'px';
+      document.body.append(b); setTimeout(() => b.remove(), 1900);
+    });
 
     const WRAPS = [['#c8202b', '#f2d27a'], ['#1f7a43', '#f7f4ec'], ['#f2d27a', '#a5161f'], ['#2a2a30', '#f2d27a'], ['#f7f4ec', '#c8202b']];
     /* Presents land in a little stack at the right end of the Bundle & save bar: [left, bottom, tilt]. */
