@@ -17,41 +17,29 @@
   }
   function css(text) { const s = document.createElement('style'); s.textContent = text; document.head.append(s); }
 
-  /* Two strings of bulbs coiled around the shop name: half of each turn passes behind the letters, half in front. */
-  function lights(brand, b) {
-    brand.querySelectorAll('.wire').forEach(e => e.remove());
-    const o = brand.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(b.firstChild);
-    const n = r.getBoundingClientRect(), x0 = n.left - o.left - 3, len = n.width + 5, yc = n.top - o.top + n.height / 2;
+  /* One neat string of bulbs draped in swags along the top edge of the header. */
+  function lights(top) {
+    top.querySelector('.wire')?.remove();
+    const W = top.clientWidth, n = Math.max(4, Math.round(W / 76)), sw = W / n, sag = 9, per = 4;
     const COL = ['#ff4b3e', '#ffd24a', '#3ddc6f', '#4aa8ff', '#ff7ad1'];
-    let back = '', front = '', bulbs = '', k = 0;
-    [[46, 13.5, 11.5, 0], [59, 11.5, 13, 2.2]].forEach(([P, up, dn, ph], s) => {
-      const turns = Math.round(len / P), at = th => { const u = th / (6.2832 * turns), c = Math.cos(th + ph);
-        return [x0 + len * u + 6 * Math.sin(th + ph) * Math.min(1, u * 8, (1 - u) * 8), yc - (c > 0 ? up : dn) * c * (1 + .1 * Math.sin(th * .7))]; };
-      let d = '', side = null;
-      const flush = () => { if (d) { const p = `<path d="${d}" fill="none" stroke="${s ? '#2f7d4b' : '#3f9a5f'}" stroke-width="1.25" stroke-linecap="round"/>`; side ? front += p : back += p; } };
-      for (let i = 0; i <= turns * 40; i++) {
-        const th = i / 40 * 6.2832, [x, y] = at(th), f = Math.sin(th + ph) >= 0, q = `${x.toFixed(1)} ${y.toFixed(1)}`;
-        if (f !== side) { if (d) d += 'L' + q; flush(); d = 'M' + q; side = f; } else d += 'L' + q;
+    let d = 'M0 2', bulbs = '', k = 0;
+    for (let i = 0; i < n; i++) {
+      const x0 = i * sw, x1 = x0 + sw; d += ` Q${(x0 + sw / 2).toFixed(1)} ${2 + sag * 2} ${x1.toFixed(1)} 2`;
+      for (let j = 1; j <= per; j++) {
+        const t = j / (per + 1), x = x0 + sw * t, y = 2 + sag * 2 * 2 * t * (1 - t), ang = Math.atan2(sag * 4 * (1 - 2 * t), sw) * 57.3, c = COL[k % COL.length];
+        bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)})"><circle cy="6" r="6" fill="${c}" opacity=".14"/><rect x="-1.3" y="-.5" width="2.6" height="2.6" rx=".5" fill="#2b5e3f"/><ellipse cy="5.6" rx="2.2" ry="3.4" fill="${c}" style="animation-delay:-${(k * .53 % 3.2).toFixed(2)}s"/></g>`; k++;
       }
-      flush();
-      for (let t = 0; t < turns; t++) for (const a of s ? [-.45, .5, 3.14] : [-.75, 0, .75, 2.75, 3.6]) {
-        const th = t * 6.2832 + a - ph; if (th < 0 || th > turns * 6.2832) continue;
-        const [x, y] = at(th), top = Math.cos(th + ph) > 0, rot = (top ? 0 : 180) + Math.sin(k * 2.1) * 22, col = COL[k % COL.length];
-        bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})"><circle cy="-3.6" r="5.5" fill="${col}" opacity=".16"/><rect x="-1.1" y="-2" width="2.2" height="2.2" fill="#24563a"/><ellipse cy="-4" rx="1.9" ry="2.9" fill="${col}" style="animation-delay:-${(k * .37 % 3).toFixed(2)}s"/></g>`; k++;
-      }
-    });
-    const svg = (cls, art) => brand.insertAdjacentHTML('beforeend', `<svg class="wire ${cls}" width="${o.width}" height="${o.height}" aria-hidden="true">${art}</svg>`);
-    svg('back', back); svg('front', front + bulbs);
+    }
+    top.insertAdjacentHTML('afterbegin', `<svg class="wire" aria-hidden="true" viewBox="0 0 ${W} 24" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#2f6e47" stroke-width="1.4"/>${bulbs}</svg>`);
   }
 
   function christmas(calm) {
     css(`#snow{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
-    .brand{position:relative;isolation:isolate}
-    .brand b{position:relative;z-index:1}
-    .brand .wire{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-    .brand .wire.front{z-index:2}
-    .brand .wire ellipse{animation:twinkle 1.5s ease-in-out infinite alternate}
-    @keyframes twinkle{0%,25%{opacity:.3}75%,100%{opacity:1}}
+    .brand{position:relative}
+    .top{padding-top:20px!important}
+    .top .wire{position:absolute;left:0;top:0;width:100%;height:24px;overflow:visible;pointer-events:none;z-index:3}
+    .top .wire ellipse{animation:twinkle 1.6s ease-in-out infinite alternate}
+    @keyframes twinkle{0%,30%{opacity:.35}80%,100%{opacity:1}}
     .brand .hat{position:absolute;left:-7px;top:-9px;width:32px;transform:rotate(-14deg);pointer-events:none}
     #santa{position:fixed;left:0;top:15vh;width:min(345px,88vw);aspect-ratio:500/112;z-index:31;pointer-events:none;visibility:hidden;will-change:transform}
     #santa.fly{visibility:visible}
@@ -79,7 +67,8 @@
 
     const brand = document.querySelector('.brand');
     if (brand) brand.insertAdjacentHTML('beforeend', `<svg class="hat" viewBox="0 0 60 46" aria-hidden="true"><path d="M9 34C11 16 24 5 38 7c7 1 13 7 16 17-6-5-11-5-13-2 3 4 5 8 6 12z" fill="#c8202b"/><path d="M41 22c-3-4-8-7-13-6" fill="none" stroke="#8f131c" stroke-width="2" stroke-linecap="round"/><rect x="4" y="31" width="47" height="11" rx="5.5" fill="#f7f4ec"/><circle cx="54" cy="27" r="6" fill="#f7f4ec"/></svg>`);
-    if (brand) { const b = brand.querySelector('b'); lights(brand, b); if (document.fonts) document.fonts.ready.then(() => lights(brand, b)); addEventListener('resize', () => lights(brand, b)); }
+    const top = document.querySelector('.top');
+    if (top) { lights(top); addEventListener('resize', () => lights(top)); }
     if (calm) return;
 
     const G = 'url(#sg)';
