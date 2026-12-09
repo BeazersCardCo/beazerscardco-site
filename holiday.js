@@ -17,49 +17,142 @@
   }
   function css(text) { const s = document.createElement('style'); s.textContent = text; document.head.append(s); }
 
+  /* Two strings of bulbs coiled around the shop name: half of each turn passes behind the letters, half in front. */
+  function lights(brand, b) {
+    brand.querySelectorAll('.wire').forEach(e => e.remove());
+    const o = brand.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(b.firstChild);
+    const n = r.getBoundingClientRect(), x0 = n.left - o.left - 3, len = n.width + 5, yc = n.top - o.top + n.height / 2;
+    const COL = ['#ff4b3e', '#ffd24a', '#3ddc6f', '#4aa8ff', '#ff7ad1'];
+    let back = '', front = '', bulbs = '', k = 0;
+    [[46, 13.5, 11.5, 0], [59, 11.5, 13, 2.2]].forEach(([P, up, dn, ph], s) => {
+      const turns = Math.round(len / P), at = th => { const u = th / (6.2832 * turns), c = Math.cos(th + ph);
+        return [x0 + len * u + 6 * Math.sin(th + ph) * Math.min(1, u * 8, (1 - u) * 8), yc - (c > 0 ? up : dn) * c * (1 + .1 * Math.sin(th * .7))]; };
+      let d = '', side = null;
+      const flush = () => { if (d) { const p = `<path d="${d}" fill="none" stroke="${s ? '#2f7d4b' : '#3f9a5f'}" stroke-width="1.25" stroke-linecap="round"/>`; side ? front += p : back += p; } };
+      for (let i = 0; i <= turns * 40; i++) {
+        const th = i / 40 * 6.2832, [x, y] = at(th), f = Math.sin(th + ph) >= 0, q = `${x.toFixed(1)} ${y.toFixed(1)}`;
+        if (f !== side) { if (d) d += 'L' + q; flush(); d = 'M' + q; side = f; } else d += 'L' + q;
+      }
+      flush();
+      for (let t = 0; t < turns; t++) for (const a of s ? [-.45, .5, 3.14] : [-.75, 0, .75, 2.75, 3.6]) {
+        const th = t * 6.2832 + a - ph; if (th < 0 || th > turns * 6.2832) continue;
+        const [x, y] = at(th), top = Math.cos(th + ph) > 0, rot = (top ? 0 : 180) + Math.sin(k * 2.1) * 22, col = COL[k % COL.length];
+        bulbs += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})"><circle cy="-3.6" r="5.5" fill="${col}" opacity=".16"/><rect x="-1.1" y="-2" width="2.2" height="2.2" fill="#24563a"/><ellipse cy="-4" rx="1.9" ry="2.9" fill="${col}" style="animation-delay:-${(k * .37 % 3).toFixed(2)}s"/></g>`; k++;
+      }
+    });
+    const svg = (cls, art) => brand.insertAdjacentHTML('beforeend', `<svg class="wire ${cls}" width="${o.width}" height="${o.height}" aria-hidden="true">${art}</svg>`);
+    svg('back', back); svg('front', front + bulbs);
+  }
+
   function christmas(calm) {
     css(`#snow{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
-    .brand{position:relative}
+    .brand{position:relative;isolation:isolate}
+    .brand b{position:relative;z-index:1}
+    .brand .wire{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+    .brand .wire.front{z-index:2}
+    .brand .wire ellipse{animation:twinkle 1.5s ease-in-out infinite alternate}
+    @keyframes twinkle{0%,25%{opacity:.3}75%,100%{opacity:1}}
     .brand .hat{position:absolute;left:-7px;top:-9px;width:32px;transform:rotate(-14deg);pointer-events:none}
-    #santa{position:fixed;left:0;top:15vh;width:min(330px,82vw);z-index:31;pointer-events:none;visibility:hidden;filter:drop-shadow(0 2px 3px #000b) drop-shadow(0 0 12px #f2d27a55)}
-    #santa.fly{visibility:visible;animation:santaFly 10s linear both}
-    #santa .deer{animation:deerBob .7s ease-in-out infinite alternate}
-    #santa .sled{animation:deerBob 1.1s ease-in-out infinite alternate}
-    #santa .spark{animation:spark .8s ease-in-out infinite alternate}
-    #santa .nose{animation:nose .6s ease-in-out infinite alternate}
-    @keyframes santaFly{0%{transform:translate(-105%,60px) rotate(-5deg)}35%{transform:translate(8vw,0) rotate(-4deg)}65%{transform:translate(48vw,-14px) rotate(0)}100%{transform:translate(104vw,-70px) rotate(-7deg)}}
-    @keyframes deerBob{from{transform:translateY(-2.5px)}to{transform:translateY(3px)}}
-    @keyframes spark{from{opacity:.15}to{opacity:1}}
-    @keyframes nose{from{filter:none}to{filter:drop-shadow(0 0 5px #ff4a3d)}}`);
+    #santa{position:fixed;left:0;top:15vh;width:min(345px,88vw);aspect-ratio:500/112;z-index:31;pointer-events:none;visibility:hidden;will-change:transform}
+    #santa.fly{visibility:visible}
+    #santa .lift,#santa .tilt{position:absolute;inset:0;will-change:transform}
+    #santa .lift{animation:lift 2.6s ease-in-out infinite alternate}
+    #santa .tilt{animation:tilt 2.6s -1.3s ease-in-out infinite alternate;transform-origin:45% 60%}
+    #santa .ly{position:absolute;will-change:transform}
+    #santa .ly svg{display:block;width:100%;overflow:visible}
+    #santa .deer{animation:gallop .62s ease-in-out infinite alternate;transform-origin:45% 60%}
+    #santa .sled{animation:sway 1.5s ease-in-out infinite alternate;transform-origin:50% 90%}
+    #santa .arm{transform-origin:86% 88%}
+    #santa .nose{animation:glow .7s ease-in-out infinite alternate;border-radius:50%;background:#ff3b30;box-shadow:0 0 7px 3px #ff4a3daa}
+    #santa .spark{animation:glow .9s ease-in-out infinite alternate;border-radius:50%;background:#fff3c4}
+    .deal summary{position:relative}
+    .pile{position:absolute;right:42px;bottom:5px;width:60px;height:54px;pointer-events:none;z-index:2}
+    .pile svg{position:absolute;width:19px}
+    @media(max-width:385px){.pile{transform:scale(.72);transform-origin:100% 100%;right:38px}}
+    .gift{position:absolute;left:0;top:0;z-index:31;pointer-events:none;will-change:transform}
+    .gift svg{display:block;will-change:transform}
+    @keyframes lift{from{transform:translateY(15px)}to{transform:translateY(-15px)}}
+    @keyframes tilt{from{transform:rotate(3deg)}to{transform:rotate(-5deg)}}
+    @keyframes gallop{from{transform:translateY(-6%) rotate(3.5deg)}to{transform:translateY(6%) rotate(-3.5deg)}}
+    @keyframes sway{from{transform:translateY(-1.5%) rotate(1deg)}to{transform:translateY(1.5%) rotate(-1deg)}}
+    @keyframes glow{from{opacity:.25}to{opacity:1}}`);
 
     const brand = document.querySelector('.brand');
     if (brand) brand.insertAdjacentHTML('beforeend', `<svg class="hat" viewBox="0 0 60 46" aria-hidden="true"><path d="M9 34C11 16 24 5 38 7c7 1 13 7 16 17-6-5-11-5-13-2 3 4 5 8 6 12z" fill="#c8202b"/><path d="M41 22c-3-4-8-7-13-6" fill="none" stroke="#8f131c" stroke-width="2" stroke-linecap="round"/><rect x="4" y="31" width="47" height="11" rx="5.5" fill="#f7f4ec"/><circle cx="54" cy="27" r="6" fill="#f7f4ec"/></svg>`);
+    if (brand) { const b = brand.querySelector('b'); lights(brand, b); if (document.fonts) document.fonts.ready.then(() => lights(brand, b)); addEventListener('resize', () => lights(brand, b)); }
     if (calm) return;
 
     const G = 'url(#sg)';
-    const deer = (x, y, d, lead) => `<g transform="translate(${x} ${y})"><g class="deer" style="animation-delay:-${d}s" fill="none" stroke="${G}" stroke-linecap="round" stroke-linejoin="round">
+    /* Every moving piece is its own layer, so the phone's graphics chip does the work and the flight stays smooth. */
+    const ly = (cls, x, y, w, vb, art, style = '') => `<div class="ly ${cls}" style="left:${x / 5}%;top:${(y + 12) / 1.12}%;width:${w / 5}%;${style}">${art ? `<svg viewBox="${vb}">${art}</svg>` : ''}</div>`;
+    const dot = (cls, x, y, r, style) => ly(cls, x - r, y - r, r * 2, '', '', 'aspect-ratio:1;' + style);
+    const deerArt = `<g fill="none" stroke="${G}" stroke-linecap="round" stroke-linejoin="round">
       <path d="M27 48 15 52 5 62M31 50 22 59 14 67" stroke-width="3.4"/><path d="M60 46 74 49 81 43M57 48 69 57 79 55" stroke-width="3.4"/>
       <path d="M25 43C35 37 47 39 60 41" stroke-width="15"/><path d="M60 39 71 24" stroke-width="9.5"/><path d="M71 22 82 27" stroke-width="7.5"/>
       <path d="M69 20 63 18M17 40 11 35" stroke-width="3.4"/><path d="M71 18C66 12 69 7 65 1M68 10 61 8M67 6 72 2M74 18C74 12 79 9 78 2M76 11 83 8" stroke-width="2"/>
-      <path d="M56 33 64 45" stroke="#c8202b" stroke-width="3"/></g>${lead ? `<g class="deer" style="animation-delay:-${d}s"><circle class="nose" cx="86.5" cy="28" r="3.4" fill="#ff3b30"/></g>` : ''}</g>`;
-    let sparks = '';
-    [[2, 62, 2], [-14, 50, 1.4], [-26, 70, 1.7], [-38, 56, 1], [-8, 80, 1.2], [-48, 72, 1.3]].forEach(([x, y, r], k) => { sparks += `<circle class="spark" style="animation-delay:-${k * .23}s" cx="${x + 54}" cy="${y + 6}" r="${r}" fill="#fff3c4"/>`; });
+      <path d="M56 33 64 45" stroke="#c8202b" stroke-width="3"/></g>`;
+    const deer = (x, y, d, nose = '') => `<div class="ly deer" style="left:${x / 5}%;top:${(y + 12) / 1.12}%;width:18%;animation-delay:-${d}s"><svg viewBox="0 0 90 70">${deerArt}</svg>${nose}</div>`;
     const santa = document.createElement('div');
     santa.id = 'santa'; santa.setAttribute('aria-hidden', 'true');
-    santa.innerHTML = `<svg viewBox="0 -12 500 112" width="100%" style="display:block;overflow:visible"><defs><linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="70"><stop stop-color="#f9e3a0"/><stop offset="1" stop-color="#b98a2c"/></linearGradient></defs>
-      ${sparks}<path d="M152 44C190 56 220 48 262 46S360 44 470 36" fill="none" stroke="#e8d9b0" stroke-width="1.3" opacity=".75"/>
-      <g transform="translate(50 6)"><g class="sled">
+    santa.innerHTML = `<div class="lift"><div class="tilt">
+      ${[[56, 68, 2], [40, 56, 1.6], [28, 76, 1.8], [16, 62, 1.3], [46, 86, 1.4], [6, 78, 1.4]].map(([x, y, r], k) => dot('spark', x, y, r, `animation-delay:-${k * .31}s`)).join('')}
+      ${ly('', 0, 0, 500, '0 0 500 100', `<defs><linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="70"><stop stop-color="#f9e3a0"/><stop offset="1" stop-color="#b98a2c"/></linearGradient></defs><path d="M150 46C190 58 220 50 262 48S360 46 452 40" fill="none" stroke="#e8d9b0" stroke-width="1.3" opacity=".7"/>`)}
+      <div class="ly sled" id="sled" style="left:10%;top:10.7%;width:26%"><svg viewBox="0 0 130 82">
         <ellipse cx="34" cy="27" rx="21" ry="22" fill="#7d5a2b"/><path d="M27 8c5 4 10 4 15 0" stroke="#f2d27a" stroke-width="3" fill="none"/>
-        <rect x="46" y="18" width="14" height="22" rx="2" fill="#1f7a43"/><path d="M53 18v22" stroke="#f2d27a" stroke-width="2.5"/>
+        <rect x="46" y="18" width="14" height="22" rx="2" fill="#1f7a43"/><path d="M53 18v22" stroke="#f2d27a" stroke-width="2.5"/></svg>
+        <div class="ly arm" style="left:33.8%;top:-8%;width:20%"><svg viewBox="0 0 26 40"><path d="M22 35 9 13" stroke="#a9141e" stroke-width="8" stroke-linecap="round"/><path d="M11 17 7 10" stroke="#f7f4ec" stroke-width="9"/><circle cx="6" cy="7" r="4.6" fill="#1f5a34"/></svg></div>
+        <div class="ly" style="left:0;top:0;width:100%"><svg viewBox="0 0 130 82">
         <path d="M58 48c-1-17 5-26 15-26s16 9 16 26z" fill="#c8202b"/><path d="M78 30 96 37" stroke="#c8202b" stroke-width="8" stroke-linecap="round"/><circle cx="99" cy="38" r="4.4" fill="#f7f4ec"/>
         <circle cx="75" cy="13" r="8.5" fill="#efc19c"/><path d="M67 14c0 12 5 17 11 17 5 0 8-6 7-13-4 2-7 1-9-1-3 2-6 1-9-3z" fill="#f7f4ec"/>
         <path d="M65 9C65-4 74-8 80-3c4 3 5 8 5 12z" fill="#c8202b"/><path d="M72-5C64-8 56-4 53 3" stroke="#c8202b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="52" cy="5" r="4.2" fill="#f7f4ec"/><rect x="63" y="5" width="24" height="5.6" rx="2.8" fill="#f7f4ec"/><circle cx="81" cy="13" r="1.2" fill="#222"/>
         <path d="M6 24c-4 22 4 40 24 40h66c15 0 24-10 22-27-7 8-16 8-27 8H50C36 45 30 22 16 18c-6-1-9 1-10 6z" fill="#a5161f"/><path d="M6 24c3-8 12-7 18 2 7 10 12 19 26 19h41c11 0 20 0 27-8" fill="none" stroke="#f2d27a" stroke-width="3.4" stroke-linecap="round"/>
-        <path d="M36 64 32 79M90 64l4 15M6 79h98c17 0 24-9 19-19-3-5-10-4-11 1" fill="none" stroke="#e0b64e" stroke-width="3.6" stroke-linecap="round"/></g></g>
-      ${deer(176, 18, .1)}${deer(246, 13, .45)}${deer(316, 11, .25)}${deer(388, 8, .6, true)}</svg>`;
+        <path d="M36 64 32 79M90 64l4 15M6 79h98c17 0 24-9 19-19-3-5-10-4-11 1" fill="none" stroke="#e0b64e" stroke-width="3.6" stroke-linecap="round"/></svg></div></div>
+      ${deer(176, 18, 0)}${deer(246, 15, .31)}${deer(316, 13, .62)}${deer(388, 10, .93, '<div class="ly nose" style="left:92%;top:35%;width:7.5%;aspect-ratio:1"></div>')}
+    </div></div>`;
     document.body.append(santa);
-    santa.addEventListener('animationend', e => { if (e.target === santa) santa.classList.remove('fly'); });
-    const fly = () => { if (!document.hidden) santa.classList.add('fly'); };
+
+    const WRAPS = [['#c8202b', '#f2d27a'], ['#1f7a43', '#f7f4ec'], ['#f2d27a', '#a5161f'], ['#2a2a30', '#f2d27a'], ['#f7f4ec', '#c8202b']];
+    /* Presents land in a little stack at the right end of the Bundle & save bar: [left, bottom, tilt]. */
+    const SLOTS = [[0, 0, -3], [20, 0, 2], [40, 0, -2], [10, 17, 4], [30, 17, -4], [20, 34, 2]];
+    const bar = document.querySelector('.deal summary'); let pile, taken = 0;
+    if (bar) { pile = document.createElement('div'); pile.className = 'pile'; pile.setAttribute('aria-hidden', 'true'); bar.append(pile); }
+    let wrap = 0, flying = false;
+    function toss(speed) {
+      const arm = santa.querySelector('.arm'), s = santa.querySelector('#sled').getBoundingClientRect();
+      if (s.left < 4 || s.left + s.width * .5 > innerWidth) return;
+      arm.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(38deg)', offset: .3 }, { transform: 'rotate(-62deg)', offset: .6 }, { transform: 'rotate(0)' }], { duration: 620, easing: 'ease-in-out' });
+      setTimeout(() => {
+        const r = santa.querySelector('#sled').getBoundingClientRect(), [a, b] = WRAPS[wrap++ % WRAPS.length];
+        const sx = scrollX, sy = scrollY, x = r.left + r.width * .34 + sx, y0 = r.top + sy, w = 19, y = y0 - 5;
+        const art = `<svg width="${w}" viewBox="0 0 30 32"><path d="M15 9C9-2 1 5 15 9 29 5 21-2 15 9z" fill="none" stroke="${b}" stroke-width="2.6" stroke-linejoin="round"/><rect x="3" y="13" width="24" height="18" rx="1.5" fill="${a}"/><rect x="1" y="9" width="28" height="7" rx="1.5" fill="${a}"/><path d="M1 16h28" stroke="#0004" stroke-width="1.2"/><path d="M15 9v22" stroke="${b}" stroke-width="4.6"/></svg>`;
+        const g = document.createElement('div'); g.className = 'gift'; g.setAttribute('aria-hidden', 'true'); g.innerHTML = art;
+        document.body.append(g);
+        const p = pile && pile.getBoundingClientRect(), slot = p && p.top > r.bottom && p.bottom < innerHeight && taken < SLOTS.length ? SLOTS[taken++] : null;
+        const spin = (Math.random() < .5 ? -1 : 1) * 360, hop = y0 - w * 1.4;
+        const up = { transform: `translateY(${hop - y}px) rotate(${spin * .15}deg) scale(1)`, offset: .17, easing: 'cubic-bezier(.45,.02,.75,.6)' }, start = { transform: 'translateY(0) rotate(0) scale(.5)', easing: 'cubic-bezier(.2,.6,.5,1)' };
+        let tx, ms, frames;
+        if (slot) {
+          const k = p.width / 60, ty = p.bottom + sy - slot[1] * k - w * 32 / 30 - y + (1 - k) * 8; tx = p.left + sx + slot[0] * k; ms = 1300 + ty * 1.9;
+          const at = (dy, r2, e) => ({ transform: `translateY(${ty + dy}px) rotate(${r2}deg) scale(1)`, easing: e });
+          frames = [start, up, { ...at(0, spin + slot[2], 'ease-out'), offset: .78 }, { ...at(-9, spin + slot[2] + 5, 'ease-in'), offset: .88 }, at(0, spin + slot[2], 'linear')];
+        } else {
+          const drop = Math.max(60, Math.min(innerHeight + sy, document.documentElement.scrollHeight - 30) - y); tx = x + speed * .7 - 26; ms = 1500 + drop * 2.1;
+          frames = [start, up, { transform: `translateY(${drop}px) rotate(${spin}deg) scale(1)`, opacity: 1, offset: .95 }, { transform: `translateY(${drop}px) rotate(${spin}deg) scale(1)`, opacity: 0 }];
+        }
+        g.animate([{ transform: `translate3d(${x}px,${y}px,0)` }, { transform: `translate3d(${tx}px,${y}px,0)`, offset: slot ? .8 : 1 }, { transform: `translate3d(${tx}px,${y}px,0)` }], { duration: ms, fill: 'both' });
+        g.firstChild.animate(frames, { duration: ms, fill: 'both' }).onfinish = () => {
+          g.remove();
+          if (slot) { pile.insertAdjacentHTML('beforeend', art); const s2 = pile.lastElementChild; s2.style.cssText = `left:${slot[0]}px;bottom:${slot[1]}px;transform:rotate(${slot[2]}deg)`; }
+        };
+      }, 330);
+    }
+    function fly() {
+      if (document.hidden || flying) return;
+      flying = true; santa.classList.add('fly');
+      const w = santa.offsetWidth, from = -w - 30, to = innerWidth + 30, ms = Math.min(19000, Math.max(11000, (to - from) / 72 * 1000)), speed = (to - from) / (ms / 1000);
+      const t = setInterval(() => toss(speed), 780);
+      santa.animate([{ transform: `translate3d(${from}px,0,0)` }, { transform: `translate3d(${to}px,0,0)` }], { duration: ms, easing: 'linear', fill: 'both' }).onfinish = e => { clearInterval(t); santa.classList.remove('fly'); e.target.cancel(); flying = false; };
+    }
 
     const cv = document.createElement('canvas'); cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true');
     const c = cv.getContext('2d'); let W, H, flakes = [], last = 0;
