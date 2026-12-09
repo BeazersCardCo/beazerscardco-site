@@ -244,6 +244,7 @@ const SECTIONS=[
 const CHIPS=[['RC','Rookies',i=>i.tags.includes('RC')],['AUTO','Autos',i=>i.tags.includes('AUTO')],['NUM','Numbered',i=>i.tags.some(isNum)],['GRADED','Graded',i=>i.tags.some(isGraded)],['ONE','1/1s',i=>i.tags.includes('1/1')],['PAR','Parallels',i=>i.tags.includes('PARALLEL')],['EBAY','On eBay',i=>i.src==='ebay'],['COLLX','On CollX',i=>i.src==='collx']];
 const st={sec:'all',q:'',sort:'feat',chips:new Set(),sport:'',team:'',min:'',max:''};
 
+function srcName(i){return i.src==='ebay'?'eBay':i.src==='collx'?'CollX':'Direct'}
 function tagHTML(i){return (i.hold?'<span class="tag">Sale pending</span>':'')+i.tags.filter(t=>t!=='PARALLEL').map(t=>`<span class="tag${t==='AUTO'||t==='RC'?'':' s'}">${esc(t)}</span>`).join('')+(i.tags.includes('PARALLEL')?'<span class="tag s">Parallel</span>':'')}
 function hay(i){return (i.name+' '+i.sub+' '+i.team+' '+i.sport+' '+i.year+' '+(i.title||'')+' '+i.tags.join(' ')).toLowerCase()}
 
@@ -258,7 +259,7 @@ function render(){
   const r=filtered();
   $('#shown').textContent=`${r.length} of ${ALL.length} shown`;
   $('#grid').innerHTML=r.length?r.map(i=>`<article class="tile">
-    <button class="ph" data-open="${esc(i.id)}" aria-label="View ${esc(i.name)}">${i.img[0]?`<img src="${esc(i.img[0])}" alt="${esc(i.name)}" loading="lazy">`:''}<span class="src">${i.src==='ebay'?'eBay':'CollX'}</span></button>
+    <button class="ph" data-open="${esc(i.id)}" aria-label="View ${esc(i.name)}">${i.img[0]?`<img src="${esc(i.img[0])}" alt="${esc(i.name)}" loading="lazy">`:''}<span class="src">${srcName(i)}</span></button>
     <div class="bd"><p class="nm">${esc(i.name)}</p><p class="sb">${esc(i.sub)}</p><div class="tags">${tagHTML(i)}</div>
     <div class="ft"><span class="pr">${money(i.price)}</span>${i.hold?`<button class="add" data-open="${esc(i.id)}">View</button>`:`<button class="add${cart.includes(i.id)?' in':''}" data-add="${esc(i.id)}">${cart.includes(i.id)?'In cart ✓':'Add'}</button>`}</div></div></article>`).join(''):'<p class="empty">Nothing matches those filters. Try Reset.</p>';
   document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.sec===st.sec));
@@ -278,7 +279,7 @@ function openItem(id,keep){
   const inC=cart.includes(id);
   $('#itemBody').innerHTML=`<div class="it"><div><div class="gal" id="gal">${i.img.map((s,k)=>`<img src="${esc(s)}" alt="${esc(i.name)} photo ${k+1}">`).join('')}</div>${i.img.length>1?'<div class="galnav"><button data-g="-1" aria-label="Previous photo">‹</button><button data-g="1" aria-label="Next photo">›</button></div>':''}</div>
   <div><h3>${esc(i.name)}</h3><p class="sb">${esc(i.sub)}</p><div class="tags" style="margin-top:8px">${tagHTML(i)}</div><div class="big">${money(i.price)}</div>
-  <dl class="dl">${i.year?`<dt>Year</dt><dd>${esc(i.year)}</dd>`:''}${i.team?`<dt>Team</dt><dd>${esc(i.team)}</dd>`:''}<dt>Category</dt><dd>${esc(i.sport)}</dd>${i.cond?`<dt>Condition</dt><dd>${esc(i.cond)}</dd>`:''}<dt>Listed on</dt><dd>${i.src==='ebay'?'eBay':'CollX'}</dd></dl>
+  <dl class="dl">${i.year?`<dt>Year</dt><dd>${esc(i.year)}</dd>`:''}${i.team?`<dt>Team</dt><dd>${esc(i.team)}</dd>`:''}<dt>Category</dt><dd>${esc(i.sport)}</dd>${i.cond?`<dt>Condition</dt><dd>${esc(i.cond)}</dd>`:''}<dt>Listed on</dt><dd>${i.src==='direct'?'This site only':srcName(i)}</dd></dl>
   <div class="acts">
    ${i.hold?'':`<button class="btn g gold" data-buy="${esc(i.id)}">${i.ship==='quote'?'Buy direct · get a shipping quote':'Buy direct with PayPal'}</button>`}
    ${i.ebay?`<a class="btn${i.hold?' g gold':''}" href="${esc(i.ebay)}" target="_blank" rel="noopener">${i.hold?'View':'Buy'} on eBay</a>`:''}
@@ -288,7 +289,7 @@ function openItem(id,keep){
    <a class="btn" href="mailto:sales@beazerscardco.com?subject=${encodeURIComponent('Interested: '+i.name)}" data-mail="${esc(i.id)}">Email me · sales@beazerscardco.com</a>
    <button class="btn" data-share="${esc(i.id)}">Copy link to this item</button>
   </div>
-  <p class="note">${i.hold?'This item has a sale pending on eBay.':i.ship==='quote'?'Message me for a shipping price to buy direct, or buy on eBay.':'Buy direct to get bundle discounts and combined shipping, or use '+(i.src==='ebay'?'eBay':'CollX')+' if you prefer.'} Tapping "Message me" copies the item name so you can paste it.</p></div></div>`;
+  <p class="note">${i.hold?'This item has a sale pending on eBay.':i.ship==='quote'?'Message me for a shipping price to buy direct, or buy on eBay.':'Buy direct to get bundle discounts and combined shipping'+(i.src==='direct'?'.':', or use '+srcName(i)+' if you prefer.')} Tapping "Message me" copies the item name so you can paste it.</p></div></div>`;
   if(!keep){show($('#itemSheet'));history.replaceState(null,'','#item-'+id)}
 }
 function drawCart(){
@@ -369,7 +370,7 @@ window.addEventListener('hashchange',fromHash);
 
 fetch('cards.json').then(r=>r.json()).then(d=>{
   ALL=d.map(i=>({...i,_h:'',_f:0}));
-  ALL.forEach(i=>{i._h=hay(i);i._f=(i.src==='ebay'?1000:0)+i.price+(i.tags.includes('1/1')?500:0)-(i.kind==='misc'?1e5:0)});
+  ALL.forEach(i=>{i._h=hay(i);i._f=(i.src!=='collx'?1000:0)+i.price+(i.tags.includes('1/1')?500:0)-(i.kind==='misc'?1e5:0)});
   cart=cart.filter(id=>ALL.some(i=>i.id===id));counts();
   $('#countFact').textContent=ALL.length;
   const opts=(arr,lab)=>`<option value="">${lab}</option>`+[...new Set(arr)].filter(Boolean).sort().map(v=>`<option>${esc(v)}</option>`).join('');
