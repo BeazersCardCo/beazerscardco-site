@@ -1,11 +1,11 @@
 /* Seasonal decorations. Each theme turns itself on and off by date (visitor's local time, inclusive).
-   Preview any theme with ?holiday=christmas, or hide with ?holiday=off. Nothing runs for visitors who ask for reduced motion. */
+   Preview any theme with ?holiday=christmas or ?holiday=newyear, or hide with ?holiday=off. Nothing runs for visitors who ask for reduced motion. */
 (() => {
-  const THEMES = [{ id: 'christmas', from: [12, 1], to: [12, 26], run: christmas }];
+  const THEMES = [{ id: 'christmas', from: [12, 1], to: [12, 26], run: christmas }, { id: 'newyear', from: [12, 31], to: [1, 7], run: newyear }];
   const asked = new URLSearchParams(location.search).get('holiday');
   const now = new Date(), day = (now.getMonth() + 1) * 100 + now.getDate();
   const theme = asked ? THEMES.find(t => t.id === asked)
-    : THEMES.find(t => day >= t.from[0] * 100 + t.from[1] && day <= t.to[0] * 100 + t.to[1]);
+    : THEMES.find(t => { const a = t.from[0] * 100 + t.from[1], z = t.to[0] * 100 + t.to[1]; return a <= z ? day >= a && day <= z : day >= a || day <= z; });
   if (!theme) return;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   theme.run(calm);
@@ -165,6 +165,81 @@
     afterIntro(() => {
       document.body.append(cv); size(); addEventListener('resize', size); requestAnimationFrame(draw);
       setTimeout(fly, 700); setInterval(fly, 45000);
+    });
+  }
+
+  /* New Year: a gold party hat on the logo, a greeting bar, a confetti pop, and fireworks over the page. */
+  function newyear(calm) {
+    const yr = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+    css(`#fw{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
+    .brand{position:relative}
+    .brand .phat{position:absolute;left:-4px;top:-17px;width:24px;transform:rotate(-16deg);pointer-events:none;filter:drop-shadow(0 1px 2px #0008)}
+    .nybar{display:block;text-align:center;padding:7px 12px;font:600 13px/1.3 Inter,system-ui,sans-serif;letter-spacing:.04em;color:#1a1405;text-decoration:none;
+      background:linear-gradient(90deg,#a87a22,#f2d27a 25%,#d4a73c 50%,#f2d27a 75%,#a87a22);background-size:200% 100%;animation:shine 6s linear infinite}
+    .nybar b{font-family:Cinzel,serif;font-weight:700;letter-spacing:.06em}
+    @keyframes shine{to{background-position:-200% 0}}
+    .conf{position:fixed;top:-12px;z-index:31;pointer-events:none;width:7px;height:11px;border-radius:1px;will-change:transform}
+    @media(prefers-reduced-motion:reduce){.nybar{animation:none}}`);
+
+    const top = document.querySelector('.top');
+    if (top) top.insertAdjacentHTML('beforebegin', `<a class="nybar" href="#deal">✨ <b>Happy New Year ${yr}!</b> Bundle and save ✨</a>`);
+    document.querySelectorAll('.nybar').forEach(a => a.addEventListener('click', e => { const d = document.querySelector('.deal'); if (d) { e.preventDefault(); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }));
+    const brand = document.querySelector('.brand');
+    if (brand) brand.insertAdjacentHTML('beforeend', `<svg class="phat" viewBox="0 0 40 52" aria-hidden="true"><defs><linearGradient id="ph" x1="0" x2="1"><stop stop-color="#a87a22"/><stop offset=".5" stop-color="#f2d27a"/><stop offset="1" stop-color="#b98a2c"/></linearGradient></defs><path d="M20 6 4 46h32z" fill="url(#ph)"/><path d="M15 18.5 25 16M11 29l18-4M8 39.5l24-5" stroke="#1a1405" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="20" cy="46" rx="17" ry="4" fill="#f7f4ec"/><circle cx="20" cy="6" r="5" fill="#f7f4ec"/></svg>`);
+    if (calm) return;
+
+    const COL = ['#f2d27a', '#d4a73c', '#ffffff', '#c9ccd2', '#e8302a', '#2d8cf0', '#2fbf5b', '#c86bff'];
+    function confetti() {
+      for (let i = 0; i < 60; i++) {
+        const el = document.createElement('div'); el.className = 'conf'; el.setAttribute('aria-hidden', 'true');
+        el.style.left = Math.random() * 100 + 'vw'; el.style.background = COL[i % COL.length];
+        document.body.append(el);
+        const fall = innerHeight + 40, drift = (Math.random() - .5) * 160, ms = 2600 + Math.random() * 2400, spin = (Math.random() < .5 ? -1 : 1) * (360 + Math.random() * 720);
+        el.animate([{ transform: 'translate3d(0,0,0) rotate(0)' }, { transform: `translate3d(${drift}px,${fall}px,0) rotate(${spin}deg)` }], { duration: ms, delay: Math.random() * 900, easing: 'cubic-bezier(.3,.5,.6,1)', fill: 'both' }).onfinish = () => el.remove();
+      }
+    }
+
+    const cv = document.createElement('canvas'); cv.id = 'fw'; cv.setAttribute('aria-hidden', 'true');
+    const c = cv.getContext('2d'); let W, H, rockets = [], sparks = [], last = 0, next = 0, running = false;
+    function size() { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); }
+    function launch(x, y) {
+      x = x ?? W * (.15 + Math.random() * .7); const ty = y ?? H * (.12 + Math.random() * .3);
+      rockets.push({ x, y: H + 6, px: x, py: H + 6, vx: (Math.random() - .5) * 30, vy: -Math.sqrt(2 * 380 * (H - ty)), ty, col: COL[Math.floor(Math.random() * COL.length)], col2: Math.random() < .4 ? COL[Math.floor(Math.random() * COL.length)] : null });
+    }
+    function boom(r) {
+      const n = Math.min(90, Math.max(46, Math.round(W / 9))), kind = Math.random(), power = 110 + Math.random() * 90;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.2832 + Math.random() * .1, v = kind < .3 ? power : power * (.35 + Math.random() * .65);
+        sparks.push({ x: r.x, y: r.y, px: r.x, py: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: .45 + Math.random() * .35, col: r.col2 && i % 2 ? r.col2 : r.col, tw: kind > .75 });
+      }
+    }
+    function draw(t) {
+      if (!running) return;
+      requestAnimationFrame(draw);
+      const dt = Math.min((t - last) / 1000, .05); last = t;
+      if (t > next && !document.hidden) { launch(); if (Math.random() < .3) launch(); next = t + 1400 + Math.random() * 2200; }
+      c.clearRect(0, 0, W, H); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+      rockets = rockets.filter(r => {
+        r.px = r.x; r.py = r.y; r.vy += 380 * dt; r.x += r.vx * dt; r.y += r.vy * dt;
+        c.globalAlpha = .9; c.strokeStyle = '#f7e3a8'; c.lineWidth = 2; c.beginPath(); c.moveTo(r.px, r.py + 6); c.lineTo(r.x, r.y); c.stroke();
+        if (r.vy >= 0 || r.y <= r.ty) { boom(r); return false; } return true;
+      });
+      sparks = sparks.filter(s => {
+        s.px = s.x; s.py = s.y; s.vx *= 1 - 1.6 * dt; s.vy = s.vy * (1 - 1.6 * dt) + 70 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= s.fade * dt;
+        if (s.life <= 0) return false;
+        c.globalAlpha = Math.max(0, s.life) * (s.tw && Math.random() < .5 ? .3 : 1); c.strokeStyle = s.col; c.lineWidth = 2.8;
+        c.beginPath(); c.moveTo(s.px - (s.x - s.px) * 1.5, s.py - (s.y - s.py) * 1.5); c.lineTo(s.x, s.y); c.stroke(); return true;
+      });
+      c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    }
+    afterIntro(() => {
+      document.body.append(cv); size(); addEventListener('resize', size);
+      running = true; requestAnimationFrame(t => { last = t; next = t + 2600; draw(t); });
+      confetti();
+      /* Opening volley, then a firework now and then. Tap the top of the page to launch one. */
+      [0, 350, 700, 1100].forEach((ms, i) => setTimeout(() => launch(W * (.2 + i * .2)), ms));
+      const hero = document.querySelector('.hero');
+      if (hero) hero.addEventListener('pointerdown', e => { if (!e.target.closest('a,button,input,select,summary,img')) launch(e.clientX, Math.min(e.clientY, H * .5)); });
     });
   }
 })();
