@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://beazerscardco.com/sitemap.xml
