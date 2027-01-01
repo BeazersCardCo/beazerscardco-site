@@ -8,8 +8,8 @@
 <meta name="darkreader-lock">
 <title>Beazer&#39;s Card Co.</title>
 <link rel="icon" href="icon.png">
-<meta name="description" content="Beazer's Card Co. — sports cards, hits and signed memorabilia. Bundle deals and free shipping on direct orders over $100. Built for the Chase.">
-<meta property="og:title" content="Beazer's Card Co. — Built for the Chase.">
+<meta name="description" content="Beazer's Card Co. Sports cards, hits and signed memorabilia. Bundle deals and free shipping on direct orders over $100. Built for the Chase.">
+<meta property="og:title" content="Beazer's Card Co. Built for the Chase.">
 <meta property="og:description" content="Sports cards, hits and signed memorabilia. Bundle & save up to 20% on direct orders.">
 <meta property="og:image" content="https://beazerscardco.com/og.jpg">
 <meta property="og:url" content="https://beazerscardco.com/">
@@ -77,7 +77,7 @@ html.introing{overflow:hidden}
 /* Pack rip intro. Plays every time the site loads, except on links to a single item and for reduced motion (?intro forces it). To remove: delete from INTRO START to INTRO END. */
 (()=>{
   const el=document.getElementById('intro'),root=document.documentElement,force=/[?&]intro\b/.test(location.search);
-  if(!force&&(location.hash.startsWith('#item-')||matchMedia('(prefers-reduced-motion:reduce)').matches)){el.remove();return}
+  if(!force&&(location.hash.startsWith('#item-')||location.hash.startsWith('#buy-')||matchMedia('(prefers-reduced-motion:reduce)').matches)){el.remove();return}
   const end=()=>{root.classList.remove('introing');el.remove()};
   const skip=()=>{el.className='go skip';setTimeout(end,220)};
   let started=false;
@@ -219,8 +219,8 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 .foot a{color:var(--gold2)}
 </style>
 <footer class="foot">
-  <b>Beazer's Card Co. — Built for the Chase.</b>
-  <div class="row"><a href="https://www.ebay.com/usr/beazerscardco" target="_blank" rel="noopener">eBay store</a> · <a href="https://share.collx.app/BeazersCardCo" target="_blank" rel="noopener">CollX</a> · <a href="https://www.facebook.com/share/1K6WUukMj2/" target="_blank" rel="noopener">Facebook</a> · <a href="mailto:sales@beazerscardco.com">sales@beazerscardco.com</a></div>
+  <b>Beazer's Card Co.</b><div>Built for the Chase.</div>
+  <div class="row"><a href="https://www.ebay.com/usr/beazerscardco" target="_blank" rel="noopener">eBay store</a> · <a href="https://share.collx.app/BeazersCardCo" target="_blank" rel="noopener">CollX</a> · <a href="https://www.facebook.com/share/1K6WUukMj2/" target="_blank" rel="noopener">Facebook</a> · <a href="mailto:sales@beazerscardco.com">sales@beazerscardco.com</a> · <a href="returns.html">Returns</a> · <a href="contact.html">Contact</a></div>
   <div>Free US shipping on direct orders of $100+ after bundle discount (excludes items over $200 and Misc items; not available through eBay or CollX checkout) · Combined shipping available · Bundle discounts on direct orders and on my eBay store · Payment by PayPal (goods &amp; services), Venmo, or Cash App for direct orders.</div>
 </footer>
 
@@ -326,7 +326,7 @@ function render(){
 }
 function counts(){$('#cartCount').textContent=cart.length;store.set('bcc-cart',cart)}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)}
-async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||'Copied')}catch(e){toast('Copy blocked — select the text and copy it')}return true}
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||'Copied')}catch(e){toast('Copy blocked. Select the text and copy it')}return true}
 function linkFor(hash){return (SHARE_BASE||location.href.split('#')[0])+'#'+hash}
 
 function toggleCart(id){const k=cart.indexOf(id);k>=0?cart.splice(k,1):cart.push(id);counts();render();if($('#cartSheet').classList.contains('on'))drawCart();if($('#itemSheet').classList.contains('on'))openItem(id,true)}
@@ -387,6 +387,7 @@ function orderText(a){
 function fromHash(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('item-')){openItem(h.slice(5));return}
+  if(h.startsWith('buy-')){const id=h.slice(4);if(ALL.some(x=>x.id===id)){if(!cart.includes(id)){cart.push(id);counts();render()}history.replaceState(null,'','#all');drawCart();show($('#cartSheet'))}return}
   if(SECTIONS.some(s=>s[0]===h)){st.sec=h}
   else if(h.startsWith('sport-')){st.sec='all';st.sport=ALL.find(i=>slug(i.sport)===h.slice(6))?.sport||''}
   else if(h.startsWith('team-')){st.sec='all';st.team=ALL.find(i=>slug(i.team)===h.slice(5))?.team||''}
@@ -406,11 +407,11 @@ document.addEventListener('click',e=>{
   else if('close' in t.dataset)close();
   else if(t.dataset.share)copy(linkFor('item-'+t.dataset.share),'Link copied');
   else if(t.dataset.g){const g=$('#gal');g.scrollBy({left:g.clientWidth*+t.dataset.g,behavior:'smooth'})}
-  else if(t.dataset.msg){const i=ALL.find(x=>x.id===t.dataset.msg);copy(`Hi! Is this still available? ${i.name} | ${i.sub} | ${money(i.price)}`,'Item copied — paste it in Messenger')}
+  else if(t.dataset.msg){const i=ALL.find(x=>x.id===t.dataset.msg);copy(`Hi! Is this still available? ${i.name} | ${i.sub} | ${money(i.price)}`,'Item copied. Paste it in Messenger')}
   else if(t.classList.contains('chip')){const c=t.dataset.chip;st.chips.has(c)?st.chips.delete(c):st.chips.add(c);render()}
   else if(t.dataset.buy){const id=t.dataset.buy;if(!cart.includes(id)){cart.push(id);counts();render()}close();drawCart();show($('#cartSheet'))}
   else if(t.dataset.ord)copy($('#cartBody')._t[t.dataset.ord],t.dataset.ord==='pay'?'Order copied. Paste it in the PayPal note':'Order copied. Paste it in Messenger');
-  else if(t.dataset.mail){const i=ALL.find(x=>x.id===t.dataset.mail);copy(`Hi! Is this still available? ${i.name} | ${i.sub} | ${money(i.price)}`,'Item copied — email sales@beazerscardco.com')}
+  else if(t.dataset.mail){const i=ALL.find(x=>x.id===t.dataset.mail);copy(`Hi! Is this still available? ${i.name} | ${i.sub} | ${money(i.price)}`,'Item copied. Email sales@beazerscardco.com')}
   else if(t.id==='clearCart'){cart=[];counts();render();drawCart()}
 });
 $('#scrim').onclick=close;
